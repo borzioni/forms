@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<!-- saved from url=(0106)file:///C:/Users/oceanic/AppData/Roaming/MARS/workspace/sessions/local-mwh248ci-05a83/wink-phone-test.html -->
+<html lang="ru"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+  
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Тестовая форма с полем телефона Wink</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 48px 20px;
+      background: #eef3f5;
+      color: #172c35;
+      font: 16px/1.5 system-ui, sans-serif;
+    }
+    main {
+      max-width: 480px;
+      margin: auto;
+      padding: clamp(20px, 5vw, 36px);
+      border: 1px solid #d5e0e4;
+      border-radius: 18px;
+      background: #fff;
+    }
+    h1 { margin: 0 0 24px; font-size: 25px; }
+    form { display: grid; gap: 18px; }
+    label { display: block; margin-bottom: 5px; font-weight: 600; }
+    input, button { font: inherit; }
+    input {
+      width: 100%;
+      border: 1px solid #91a5ac;
+      border-radius: 8px;
+      padding: 10px 12px;
+      background: #fff;
+      color: inherit;
+    }
+    :focus-visible { outline: 2px solid #146e80; outline-offset: 2px; }
+    .rw5duck { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 8px; }
+    .c15xwac1 { position: relative; align-self: end; }
+    button {
+      padding: 10px 12px;
+      border: 1px solid #91a5ac;
+      border-radius: 8px;
+      background: #f0f6f7;
+      color: inherit;
+      cursor: pointer;
+    }
+    .t1x7ubok {
+      position: absolute;
+      z-index: 1;
+      top: calc(100% + 6px);
+      left: 0;
+      min-width: 190px;
+      padding: 5px;
+      border: 1px solid #91a5ac;
+      border-radius: 8px;
+      background: #fff;
+    }
+    .t1x7ubok button { display: block; width: 100%; text-align: left; }
+    .t1x7ubok button + button { margin-top: 4px; }
+    .t1x7ubok button:disabled { color: #49606a; cursor: default; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Тестовая форма</h1>
+    <form data-test="ma-login-form">
+      <div class="rw5duck">
+        <div class="c15xwac1">
+          <button type="button" class="cnd4u1e" data-test="phone-countries-selector" aria-label="Код страны: Россия +7" aria-expanded="false" aria-controls="phone-countries">🇷🇺 +7</button>
+          <div id="phone-countries" class="t1x7ubok t1xt2kng" data-test="phone-countries-tooltip" role="group" aria-label="Код страны" hidden="">
+            <button type="button" class="c5a3biu" data-test="phone-country-RU" data-code="+7" data-mask="(XXX) XXX-XX-XX" disabled="">🇷🇺 Россия +7</button>
+            <button type="button" class="c5a3biu" data-test="phone-country-AM" data-code="+374" data-mask="(XX) XX-XX-XX">🇦🇲 Армения +374</button>
+            <button type="button" class="c5a3biu" data-test="phone-country-BY" data-code="+375" data-mask="(XX) XXX-XX-XX">🇧🇾 Беларусь +375</button>
+            <button type="button" class="c5a3biu" data-test="phone-country-TJ" data-code="+992" data-mask="(XX) XXX-XXXX">🇹🇯 Таджикистан +992</button>
+          </div>
+        </div>
+        <div class="i7fiqbd">
+          <div class="ib1b3pn" style="display: flex; flex-direction: column-reverse">
+            <input type="text" inputmode="tel" id="phone" name="phone" autocomplete="off" placeholder="Телефон" data-test="input-phone" autofocus="">
+            <label class="l1vhk3s8" for="phone">Телефон</label>
+          </div>
+        </div>
+      </div>
+      <div>
+        <label for="full-name">ФИО</label>
+        <input type="text" id="full-name" name="fullName" autocomplete="name">
+      </div>
+      <div>
+        <label for="address">Адрес</label>
+        <input type="text" id="address" name="address" autocomplete="street-address">
+      </div>
+    </form>
+  </main>
+  <script>
+    const phone = document.getElementById('phone');
+    const countryList = document.getElementById('phone-countries');
+    const countryToggle = document.querySelector('[data-test="phone-countries-selector"]');
+    let country = countryList.querySelector(':disabled');
+
+    function setCountryListOpen(open) {
+      countryList.hidden = !open;
+      countryToggle.setAttribute('aria-expanded', String(open));
+      if (open) countryList.querySelector('button:not(:disabled)').focus();
+    }
+
+    function formatPhone(digits, mask) {
+      let index = 0;
+      let value = '';
+      for (const character of mask) {
+        if (index === digits.length) break;
+        value += character === 'X' ? digits[index++] : character;
+      }
+      return value;
+    }
+
+    function applyMask() {
+      const raw = phone.value;
+      let digits = raw.replace(/\D/g, '');
+      const mask = country.dataset.mask;
+      const capacity = mask.replace(/[^X]/g, '').length;
+      const code = country.dataset.code.slice(1);
+      let digitsBeforeCaret = raw.slice(0, phone.selectionStart).replace(/\D/g, '').length;
+
+      if (digits.startsWith(code) && (raw.trimStart().startsWith('+') || digits.length === capacity + code.length)) {
+        digits = digits.slice(code.length);
+        digitsBeforeCaret = Math.max(0, digitsBeforeCaret - code.length);
+      } else if (code === '7' && digits.length === 11 && digits.startsWith('8')) {
+        digits = digits.slice(1);
+        digitsBeforeCaret = Math.max(0, digitsBeforeCaret - 1);
+      }
+
+      const value = formatPhone(digits.slice(0, capacity), mask);
+      if (value === raw) return;
+      phone.value = value;
+      const caret = formatPhone(digits.slice(0, Math.min(digitsBeforeCaret, capacity)), mask).length;
+      phone.setSelectionRange(caret, caret);
+    }
+
+    countryToggle.addEventListener('click', () => setCountryListOpen(countryList.hidden));
+    countryList.addEventListener('click', event => {
+      const selected = event.target.closest('button[data-code]');
+      if (!selected || selected.disabled) return;
+      country.disabled = false;
+      country = selected;
+      country.disabled = true;
+      const [flag] = country.textContent.split(' ');
+      countryToggle.textContent = flag + ' ' + country.dataset.code;
+      countryToggle.setAttribute('aria-label', 'Код страны: ' + country.textContent.slice(flag.length + 1));
+      setCountryListOpen(false);
+      phone.focus();
+      applyMask();
+    });
+    document.addEventListener('click', event => {
+      if (!countryToggle.contains(event.target) && !countryList.contains(event.target)) {
+        setCountryListOpen(false);
+      }
+    });
+    document.addEventListener('keydown', event => {
+      if (event.key === 'Escape' && !countryList.hidden) {
+        setCountryListOpen(false);
+        countryToggle.focus();
+      }
+    });
+    phone.addEventListener('input', applyMask);
+    phone.form.addEventListener('submit', event => event.preventDefault());
+  </script>
+
+
+</body></html>
