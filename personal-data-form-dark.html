@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="ru"><head>
+<meta http-equiv="content-type" content="text/html; charset=UTF-8">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Личные данные</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      font: 16px/1.5 system-ui, sans-serif;
+      color: #f0f3f5;
+      background: #101417;
+    }
+    * { box-sizing: border-box; }
+    body {
+      min-height: 100svh;
+      margin: 0;
+      padding: clamp(24px, 6vw, 72px) 20px;
+      background: radial-gradient(ellipse at 50% 0%, #23332f, transparent 590px);
+    }
+    main {
+      max-width: 650px;
+      margin: auto;
+      padding: clamp(22px, 5vw, 44px);
+      border: 1px solid #35423f;
+      border-radius: 23px;
+      background: #1a2324;
+      box-shadow: 0 25px 85px #0005;
+    }
+    h1 { margin: 0; font-size: clamp(28px, 5vw, 40px); letter-spacing: -.035em; }
+    p { margin: 8px 0 26px; color: #b6c7c3; }
+    form, label { display: grid; gap: 8px; }
+    form { gap: 19px; }
+    label { font-weight: 600; }
+    .row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 15px; }
+    input, textarea, button { font: inherit; }
+    input, textarea {
+      width: 100%;
+      padding: 11px 13px;
+      border: 1px solid #52615f;
+      border-radius: 9px;
+      color: inherit;
+      background: #11191a;
+    }
+    input::placeholder, textarea::placeholder { color: #9aaca9; }
+    textarea { min-height: 86px; resize: vertical; }
+    :focus-visible { outline: 2px solid #86e5bf; outline-offset: 3px; }
+    .actions { display: flex; flex-wrap: wrap; gap: 10px; }
+    button {
+      min-height: 44px;
+      padding: 8px 17px;
+      border: 1px solid #52615f;
+      border-radius: 9px;
+      background: transparent;
+      color: inherit;
+      cursor: pointer;
+    }
+    button[type="submit"] { background: #8cebc4; border-color: #8cebc4; color: #10251c; font-weight: 700; }
+    button:hover { filter: brightness(1.13); }
+    output:not(:empty) { display: block; color: #a7efce; }
+    @media (max-width: 520px) { .row { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Личные данные</h1>
+    <p>Тестовая форма. Данные остаются на этой странице.</p>
+    <form method="post">
+      <label for="full-name">ФИО
+        <input id="full-name" name="full_name" autocomplete="name" placeholder="Иванов Иван Иванович" required="">
+      </label>
+      <div class="row">
+        <label for="email">Электронная почта
+          <input id="email" name="email" type="email" autocomplete="email" placeholder="name@example.com" required="">
+        </label>
+        <label for="phone">Телефон
+          <input id="phone" name="phone" type="tel" autocomplete="tel" placeholder="+7 999 000-11-22" required="">
+        </label>
+      </div>
+      <label for="address">Адрес
+        <textarea id="address" name="address" autocomplete="street-address" placeholder="Город, улица, дом, квартира" required=""></textarea>
+      </label>
+      <div class="actions">
+        <button type="submit">Проверить поля</button>
+        <button type="reset">Очистить</button>
+      </div>
+      <output id="result" aria-live="polite"></output>
+    </form>
+  </main>
+  <script>
+    const form = document.querySelector('form');
+    const result = document.querySelector('#result');
+
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      result.textContent = 'Все поля заполнены.';
+    });
+
+    form.addEventListener('input', () => { result.textContent = ''; });
+    form.addEventListener('reset', () => { result.textContent = ''; });
+  </script>
+
+
+</body></html>
